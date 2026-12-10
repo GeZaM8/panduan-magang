@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>State &amp; Data · Panduan Magang Frontend</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <nav id="sidebar"></nav>
+  <main>
+    <h1>5. State &amp; Data</h1>
+
+    <div class="goals"><strong>Setelah bab ini Anda bisa:</strong>
+      <ul>
+        <li>Membedakan <em>server state</em> dan <em>client state</em>.</li>
+        <li>Mencoba API dengan Postman, lalu memanggilnya dari frontend.</li>
+        <li>Mengambil, mengubah, dan menyegarkan data dengan TanStack Query.</li>
+        <li>Menyimpan state global dengan Zustand.</li>
+        <li>Menangani loading, error, dan data kosong dengan benar.</li>
+      </ul>
+    </div>
+
+    <h2>5.1 Dua jenis state</h2>
+    <table>
+      <tr><th></th><th>Server state</th><th>Client state</th></tr>
+      <tr><td>Asal</td><td>Dimiliki server/database; frontend hanya "meminjam" salinannya</td><td>Hanya ada di browser</td></tr>
+      <tr><td>Contoh</td><td>Daftar user, detail produk, data profil</td><td>Sidebar terbuka/tutup, tema gelap, filter yang dipilih, token login</td></tr>
+      <tr><td>Masalah khas</td><td>Bisa basi (stale), perlu loading/error, perlu cache dan refresh</td><td>Cukup disimpan dan dibaca</td></tr>
+      <tr><td>Alat kita</td><td><strong>TanStack Query</strong></td><td><code>useState</code> (lokal) atau <strong>Zustand</strong> (global)</td></tr>
+    </table>
+    <div class="note"><strong>Aturan praktis</strong>Data dari API → TanStack Query. State UI yang dipakai banyak komponen → Zustand. Selain itu, cukup <code>useState</code>. Jangan menyalin data API ke Zustand atau <code>useState</code>.</div>
+
+    <h2>5.2 Memahami API dengan Postman</h2>
+    <p>Sebelum menulis kode frontend, <strong>coba dulu endpoint-nya di Postman</strong> supaya tahu bentuk request dan respons yang sebenarnya.</p>
+    <ol>
+      <li>Buat <em>Collection</em> dan <em>Environment</em> (variabel <code>baseUrl</code> dan <code>token</code>).</li>
+      <li>Buat request: pilih method, isi URL <code>{{baseUrl}}/users</code>, tambah header jika perlu (<code>Authorization: Bearer {{token}}</code>).</li>
+      <li>Klik <em>Send</em>, lalu perhatikan <strong>status code</strong> dan <strong>body</strong> respons.</li>
+    </ol>
+    <table>
+      <tr><th>Method</th><th>Fungsi</th><th>Contoh</th></tr>
+      <tr><td><code>GET</code></td><td>Mengambil data</td><td><code>GET /users</code>, <code>GET /users/1</code></td></tr>
+      <tr><td><code>POST</code></td><td>Membuat data baru</td><td><code>POST /users</code> + body JSON</td></tr>
+      <tr><td><code>PUT</code> / <code>PATCH</code></td><td>Mengubah data (penuh / sebagian)</td><td><code>PATCH /users/1</code></td></tr>
+      <tr><td><code>DELETE</code></td><td>Menghapus data</td><td><code>DELETE /users/1</code></td></tr>
+    </table>
+    <table>
+      <tr><th>Status</th><th>Artinya</th><th>Yang perlu dilakukan frontend</th></tr>
+      <tr><td>200 / 201</td><td>Berhasil / berhasil dibuat</td><td>Tampilkan data</td></tr>
+      <tr><td>400 / 422</td><td>Input tidak valid</td><td>Tampilkan pesan validasi di form</td></tr>
+      <tr><td>401</td><td>Belum login / token tidak valid</td><td>Arahkan ke halaman login</td></tr>
+      <tr><td>403</td><td>Tidak punya izin</td><td>Tampilkan pesan "tidak punya akses"</td></tr>
+      <tr><td>404</td><td>Data tidak ada</td><td>Tampilkan halaman/pesan tidak ditemukan</td></tr>
+      <tr><td>500</td><td>Error di server</td><td>Tampilkan pesan umum, laporkan ke tim backend</td></tr>
+    </table>
+    <p><strong>CORS:</strong> jika browser memblokir request dengan pesan <code>blocked by CORS policy</code>, itu pengaturan di <em>backend</em> (header yang diizinkan). Beri tahu tim backend. Jangan mencoba "memperbaikinya" di frontend.</p>
+
+    <h2>5.3 Lapisan API (service)</h2>
+    <p>Pisahkan kode pemanggil API dari komponen supaya rapi dan mudah diubah di satu tempat.</p>
+    <pre><code>// src/services/http.ts
+const BASE_URL = import.meta.env.VITE_API_URL;   // dari file .env (Vite)
+
+export async function http&lt;T&gt;(path: string, options: RequestInit = {}): Promise&lt;T&gt; {
+  const token = localStorage.getItem("token");
+  const res = await fetch(`${BASE_URL}${path}`, {
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...options.headers,
+    },
+  });
+  if (!res.ok) throw new Error(`Request gagal (${res.status})`);
+  return res.json() as Promise&lt;T&gt;;
+}</code></pre>
+    <pre><code>// src/services/users.ts
+export type User = { id: number; name: string; email: string };
+
+export const getUsers = () =&gt; http&lt;User[]&gt;("/users");
+export const createUser = (body: Omit&lt;User, "id"&gt;) =&gt;
+  http&lt;User&gt;("/users", { method: "POST", body: JSON.stringify(body) });</code></pre>
+    <pre><code># .env  (JANGAN di-commit; simpan contohnya di .env.example)
+VITE_API_URL=http://localhost:8000/api</code></pre>
+    <div class="warn"><strong>Keamanan</strong>Semua yang ada di kode frontend bisa dibaca siapa pun. Jangan menaruh secret (password, API key rahasia) di frontend atau di variabel <code>VITE_*</code>/<code>NEXT_PUBLIC_*</code>. Soal tempat menyimpan token login, diskusikan dengan mentor karena ada kompromi keamanannya.</div>
+
+    <h2>5.4 TanStack Query</h2>
+    <p>TanStack Query mengelola pengambilan data: <strong>cache, status loading/error, retry, dan refresh otomatis</strong>. Yang dulu harus Anda tulis manual dengan <code>useEffect</code> + 3 state, sekarang cukup satu hook.</p>
+
+    <h3>Setup (sekali, di titik masuk aplikasi)</h3>
+    <pre><code>npm install @tanstack/react-query</code></pre>
+    <pre><code>// src/main.tsx
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+
+const queryClient = new QueryClient();
+
+ReactDOM.createRoot(document.getElementById("root")!).render(
+  &lt;QueryClientProvider client={queryClient}&gt;
+    &lt;App /&gt;
+  &lt;/QueryClientProvider&gt;
+);</code></pre>
+
+    <h3>Mengambil data: <code>useQuery</code></h3>
+    <pre><code>import { useQuery } from "@tanstack/react-query";
+import { getUsers } from "../services/users";
+
+export function UserList() {
+  const { data, isPending, isError, error, refetch } = useQuery({
+    queryKey: ["users"],      // "alamat" cache data ini
+    queryFn: getUsers,        // fungsi yang mengambil data
+  });
+
+  if (isPending) return &lt;p&gt;Memuat...&lt;/p&gt;;
+  if (isError) return &lt;p&gt;Gagal: {error.message} &lt;button onClick={() =&gt; refetch()}&gt;Coba lagi&lt;/button&gt;&lt;/p&gt;;
+  if (data.length === 0) return &lt;p&gt;Belum ada pengguna.&lt;/p&gt;;
+
+  return &lt;ul&gt;{data.map((u) =&gt; &lt;li key={u.id}&gt;{u.name}&lt;/li&gt;)}&lt;/ul&gt;;
+}</code></pre>
+    <p><strong>Selalu tangani tiga kondisi:</strong> loading, error, dan kosong. Banyak bug UI berasal dari melewatkan salah satunya.</p>
+
+    <h3>Query key</h3>
+    <p><code>queryKey</code> adalah identitas data di cache. Sertakan semua variabel yang memengaruhi hasil:</p>
+    <pre><code>useQuery({ queryKey: ["users", { page, search }], queryFn: () =&gt; getUsers({ page, search }) });
+useQuery({ queryKey: ["user", id], queryFn: () =&gt; getUser(id) });</code></pre>
+    <p>Saat <code>page</code> atau <code>search</code> berubah, key berubah, dan Query otomatis mengambil data baru.</p>
+
+    <h3>Mengubah data: <code>useMutation</code></h3>
+    <pre><code>import { useMutation, useQueryClient } from "@tanstack/react-query";
+
+function useCreateUser() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: createUser,
+    onSuccess: () =&gt; {
+      queryClient.invalidateQueries({ queryKey: ["users"] }); // tandai basi → daftar diambil ulang
+    },
+  });
+}
+
+// di komponen
+const { mutate, isPending } = useCreateUser();
+&lt;button disabled={isPending} onClick={() =&gt; mutate({ name: "Ani", email: "ani@mail.com" })}&gt;
+  Simpan
+&lt;/button&gt;</code></pre>
+    <p><code>invalidateQueries</code> adalah kunci agar daftar langsung ter-update setelah tambah/ubah/hapus tanpa reload halaman.</p>
+
+    <h3>Istilah penting</h3>
+    <table>
+      <tr><th>Istilah</th><th>Artinya</th></tr>
+      <tr><td><code>staleTime</code></td><td>Berapa lama data dianggap segar. Selama itu tidak diambil ulang. Bawaannya 0 (langsung basi)</td></tr>
+      <tr><td><code>isPending</code></td><td>Belum ada data sama sekali (pertama kali memuat)</td></tr>
+      <tr><td><code>isFetching</code></td><td>Sedang mengambil data (termasuk refresh di latar belakang)</td></tr>
+      <tr><td><code>enabled: false</code></td><td>Tunda query sampai syarat terpenuhi (mis. menunggu <code>id</code> tersedia)</td></tr>
+    </table>
+
+    <h2>5.5 Zustand</h2>
+    <p>Zustand adalah store global yang kecil dan sederhana, tanpa <em>provider</em> dan tanpa banyak boilerplate.</p>
+    <pre><code>npm install zustand</code></pre>
+    <pre><code>// src/stores/auth.ts
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
+
+type AuthState = {
+  token: string | null;
+  setToken: (token: string) =&gt; void;
+  logout: () =&gt; void;
+};
+
+export const useAuth = create&lt;AuthState&gt;()(
+  persist(
+    (set) =&gt; ({
+      token: null,
+      setToken: (token) =&gt; set({ token }),
+      logout: () =&gt; set({ token: null }),
+    }),
+    { name: "auth" }          // disimpan ke localStorage dengan kunci "auth"
+  )
+);</code></pre>
+    <pre><code>// di komponen: ambil HANYA yang dibutuhkan (selector) agar tidak render berlebihan
+const token = useAuth((s) =&gt; s.token);
+const logout = useAuth((s) =&gt; s.logout);</code></pre>
+    <div class="note"><strong>Kenapa selector?</strong>Jika Anda memanggil <code>useAuth()</code> tanpa selector, komponen akan render ulang setiap ada perubahan apa pun di store. Dengan selector, hanya ketika bagian yang diambil berubah.</div>
+
+    <h2>5.6 Rangkuman alur data</h2>
+<pre><code>Komponen ──useQuery──▶ services/users.ts ──fetch──▶ API (Laravel/Go)
+   ▲                                                       │
+   └──────────── data + isPending/isError ◀────────────────┘
+
+Zustand: token, filter, state UI global  →  dibaca langsung oleh komponen mana pun</code></pre>
+
+    <div class="task"><strong>Latihan 5</strong>
+      <ol>
+        <li>Pakai API <code>https://jsonplaceholder.typicode.com/posts</code>. Coba <code>GET</code>, <code>POST</code>, <code>DELETE</code> di Postman dan catat bentuk responsnya.</li>
+        <li>Buat <code>services/posts.ts</code> bertipe, lalu tampilkan daftar post dengan <code>useQuery</code> (state loading, error, dan kosong).</li>
+        <li>Tambah form untuk membuat post memakai <code>useMutation</code>, dan pastikan daftar ter-update lewat <code>invalidateQueries</code>.</li>
+        <li>Buat store Zustand untuk filter pencarian dan kolom <em>sort</em> yang dipakai dua komponen berbeda.</li>
+      </ol>
+    </div>
+
+    <div class="refs"><strong>Belajar lebih lanjut</strong>
+      <ul>
+        <li><a href="https://tanstack.com/query/latest/docs/framework/react/overview">TanStack Query: Overview</a> · <a href="https://tanstack.com/query/latest/docs/framework/react/guides/queries">Guide: Queries</a> · <a href="https://tanstack.com/query/latest/docs/framework/react/guides/mutations">Mutations</a></li>
+        <li><a href="https://zustand.docs.pmnd.rs/">Dokumentasi Zustand</a> · <a href="https://github.com/pmndrs/zustand">GitHub</a></li>
+        <li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Status">MDN: HTTP status code</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS">CORS</a></li>
+        <li><a href="https://learning.postman.com/docs/sending-requests/requests/">Postman: Sending requests</a></li>
+      </ul>
+    </div>
+
+    <div id="pager"></div>
+  </main>
+  <script src="../assets/app.js" data-root=".."></script>
+</body>
+</html>

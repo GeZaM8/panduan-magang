@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Referensi &amp; Glosarium · Panduan Magang Frontend</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <nav id="sidebar"></nav>
+  <main>
+    <h1>7. Referensi &amp; Glosarium</h1>
+    <p>Kumpulan link dokumentasi resmi dan istilah. Simpan halaman ini sebagai bookmark.</p>
+
+    <h2>Dokumentasi resmi</h2>
+    <table>
+      <tr><th>Topik</th><th>Link</th></tr>
+      <tr><td>HTML / CSS / JavaScript</td><td><a href="https://developer.mozilla.org/">MDN Web Docs</a> · <a href="https://id.javascript.info/">javascript.info</a></td></tr>
+      <tr><td>TypeScript</td><td><a href="https://www.typescriptlang.org/docs/">typescriptlang.org/docs</a></td></tr>
+      <tr><td>React</td><td><a href="https://react.dev/">react.dev</a></td></tr>
+      <tr><td>Next.js</td><td><a href="https://nextjs.org/docs">nextjs.org/docs</a></td></tr>
+      <tr><td>Vite</td><td><a href="https://vite.dev/guide/">vite.dev</a></td></tr>
+      <tr><td>Vue</td><td><a href="https://vuejs.org/guide/introduction.html">vuejs.org</a></td></tr>
+      <tr><td>Tailwind CSS</td><td><a href="https://tailwindcss.com/docs">tailwindcss.com/docs</a></td></tr>
+      <tr><td>Ant Design</td><td><a href="https://ant.design/components/overview">ant.design</a></td></tr>
+      <tr><td>TanStack Query</td><td><a href="https://tanstack.com/query/latest/docs/framework/react/overview">tanstack.com/query</a></td></tr>
+      <tr><td>Zustand</td><td><a href="https://zustand.docs.pmnd.rs/">zustand.docs.pmnd.rs</a></td></tr>
+      <tr><td>Figma</td><td><a href="https://help.figma.com/hc/en-us">help.figma.com</a></td></tr>
+      <tr><td>git</td><td><a href="https://git-scm.com/book/en/v2">Pro Git</a> · <a href="https://www.conventionalcommits.org/id/v1.0.0/">Conventional Commits</a></td></tr>
+      <tr><td>Node.js / npm</td><td><a href="https://nodejs.org/en/docs">nodejs.org/docs</a> · <a href="https://docs.npmjs.com/">docs.npmjs.com</a></td></tr>
+      <tr><td>Postman</td><td><a href="https://learning.postman.com/docs/getting-started/overview/">learning.postman.com</a></td></tr>
+      <tr><td>Browser DevTools</td><td><a href="https://developer.chrome.com/docs/devtools">Chrome DevTools</a></td></tr>
+    </table>
+
+    <h2>Latihan interaktif</h2>
+    <ul>
+      <li><a href="https://flexboxfroggy.com/#id">Flexbox Froggy</a> · <a href="https://cssgridgarden.com/#id">Grid Garden</a></li>
+      <li><a href="https://learngitbranching.js.org/?locale=id">Learn Git Branching</a></li>
+      <li><a href="https://vuejs.org/tutorial/">Vue Tutorial</a> · <a href="https://nextjs.org/learn">Next.js Learn</a></li>
+    </ul>
+
+    <h2>Glosarium</h2>
+    <table>
+      <tr><th>Istilah</th><th>Arti singkat</th></tr>
+      <tr><td>API</td><td>Antarmuka yang dipakai frontend untuk meminta/mengirim data ke backend</td></tr>
+      <tr><td>Endpoint</td><td>Satu alamat di API, misalnya <code>GET /users</code></td></tr>
+      <tr><td>JSON</td><td>Format teks untuk bertukar data, bentuknya mirip objek JavaScript</td></tr>
+      <tr><td>Component</td><td>Potongan UI mandiri yang bisa dipakai ulang</td></tr>
+      <tr><td>Props</td><td>Data yang dikirim dari komponen induk ke anak (read-only)</td></tr>
+      <tr><td>State</td><td>Data yang bisa berubah dan memicu render ulang saat berubah</td></tr>
+      <tr><td>Hook</td><td>Fungsi khusus React (<code>useState</code>, <code>useEffect</code>, dll.) untuk memakai fitur React di komponen fungsi</td></tr>
+      <tr><td>Render</td><td>Proses React menggambar UI berdasarkan props dan state saat ini</td></tr>
+      <tr><td>Immutability</td><td>Tidak mengubah data lama, tetapi membuat salinan baru dengan perubahan</td></tr>
+      <tr><td>SPA</td><td>Single Page Application: satu halaman HTML, perpindahan halaman dilakukan oleh JavaScript</td></tr>
+      <tr><td>SSR / SSG</td><td>Server-Side Rendering / Static Site Generation: HTML dibuat di server atau saat build</td></tr>
+      <tr><td>Bundler</td><td>Tool yang menggabungkan kode menjadi file siap pakai di browser (Vite)</td></tr>
+      <tr><td>Dependency</td><td>Library lain yang dipakai proyek, terdaftar di <code>package.json</code></td></tr>
+      <tr><td>Server state</td><td>Data milik server yang kita ambil dan simpan sementara (cache)</td></tr>
+      <tr><td>Cache</td><td>Salinan data sementara agar tidak perlu mengambil ulang terus-menerus</td></tr>
+      <tr><td>Stale</td><td>Data yang mungkin sudah usang dan perlu diambil ulang</td></tr>
+      <tr><td>Mutation</td><td>Operasi yang mengubah data di server (POST/PUT/PATCH/DELETE)</td></tr>
+      <tr><td>Design token</td><td>Nilai desain bernama (warna, spasi, font) yang dipakai konsisten</td></tr>
+      <tr><td>Auto layout</td><td>Fitur Figma yang setara dengan Flexbox</td></tr>
+      <tr><td>Responsive</td><td>Tampilan menyesuaikan ukuran layar</td></tr>
+      <tr><td>Branch</td><td>Cabang kerja terpisah di git</td></tr>
+      <tr><td>Commit</td><td>Satu "titik simpan" perubahan di git</td></tr>
+      <tr><td>Pull Request (PR)</td><td>Permintaan menggabungkan branch ke branch utama, disertai review</td></tr>
+      <tr><td>Merge conflict</td><td>Dua perubahan menyentuh baris yang sama sehingga harus dipilih manual</td></tr>
+      <tr><td>Lint</td><td>Pemeriksaan otomatis gaya dan potensi kesalahan kode (ESLint)</td></tr>
+      <tr><td>CORS</td><td>Aturan browser yang membatasi request antar-domain; diatur di backend</td></tr>
+      <tr><td>Environment variable</td><td>Pengaturan yang berbeda per lingkungan (dev/produksi), disimpan di <code>.env</code></td></tr>
+    </table>
+
+    <div id="pager"></div>
+  </main>
+  <script src="../assets/app.js" data-root=".."></script>
+</body>
+</html>

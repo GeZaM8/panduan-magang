@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Styling &amp; Figma · Panduan Magang Frontend</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <nav id="sidebar"></nav>
+  <main>
+    <h1>4. Styling &amp; Figma</h1>
+
+    <div class="goals"><strong>Setelah bab ini Anda bisa:</strong>
+      <ul>
+        <li>Menata tampilan dengan Tailwind CSS (utility class, responsive, hover, dark mode).</li>
+        <li>Memakai komponen Ant Design: Form, Table, Modal, notifikasi.</li>
+        <li>Membaca desain Figma dan menerjemahkannya ke kode secara akurat.</li>
+        <li>Memilih kapan memakai Tailwind dan kapan Ant Design.</li>
+      </ul>
+    </div>
+
+    <h2>4.1 Tailwind CSS</h2>
+    <p>Tailwind adalah framework CSS <strong>utility-first</strong>. Alih-alih menulis file CSS sendiri, Anda menyusun class kecil yang masing-masing mengatur satu hal langsung di elemen.</p>
+    <pre><code>&lt;!-- CSS biasa --&gt;
+&lt;button class="btn-primary"&gt;Simpan&lt;/button&gt;
+.btn-primary { background: #2563eb; color: white; padding: 8px 16px; border-radius: 8px; }
+
+&lt;!-- Tailwind --&gt;
+&lt;button className="rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"&gt;
+  Simpan
+&lt;/button&gt;</code></pre>
+
+    <h3>Pemasangan (Vite)</h3>
+    <p>Tailwind v4 dipasang sebagai plugin Vite. Langkah resminya ada di <a href="https://tailwindcss.com/docs/installation/using-vite">panduan instalasi Tailwind + Vite</a>. Ringkasnya:</p>
+    <pre><code>npm install tailwindcss @tailwindcss/vite</code></pre>
+    <pre><code>// vite.config.ts
+import tailwindcss from "@tailwindcss/vite";
+export default defineConfig({ plugins: [react(), tailwindcss()] });</code></pre>
+    <pre><code>/* src/index.css */
+@import "tailwindcss";</code></pre>
+    <div class="note"><strong>Cek versi</strong>Cara pemasangan berbeda antara Tailwind v3 dan v4. Ikuti dokumentasi sesuai versi yang dipakai proyek.</div>
+
+    <h3>Class yang paling sering dipakai</h3>
+    <table>
+      <tr><th>Kategori</th><th>Contoh class</th><th>Artinya</th></tr>
+      <tr><td>Spasi</td><td><code>p-4</code>, <code>px-6</code>, <code>mt-2</code>, <code>gap-3</code></td><td>padding, padding horizontal, margin atas, jarak antar item. Satu unit = 4px (<code>p-4</code> = 16px)</td></tr>
+      <tr><td>Ukuran</td><td><code>w-full</code>, <code>h-10</code>, <code>max-w-md</code></td><td>lebar penuh, tinggi 40px, lebar maksimum</td></tr>
+      <tr><td>Layout</td><td><code>flex</code>, <code>items-center</code>, <code>justify-between</code>, <code>grid grid-cols-3</code></td><td>sama dengan Flexbox/Grid di bab 2</td></tr>
+      <tr><td>Teks</td><td><code>text-lg</code>, <code>font-semibold</code>, <code>text-gray-600</code></td><td>ukuran, ketebalan, warna</td></tr>
+      <tr><td>Warna</td><td><code>bg-blue-600</code>, <code>border-gray-200</code></td><td>latar, garis tepi</td></tr>
+      <tr><td>Bentuk</td><td><code>rounded-lg</code>, <code>shadow-md</code>, <code>border</code></td><td>sudut membulat, bayangan, garis</td></tr>
+    </table>
+
+    <h3>Responsive, hover, dan dark mode memakai prefix</h3>
+    <pre><code>&lt;div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3"&gt;
+  &lt;!-- 1 kolom di HP, 2 di tablet (md ≥768px), 3 di desktop (lg ≥1024px) --&gt;
+&lt;/div&gt;
+
+&lt;button className="bg-blue-600 hover:bg-blue-700 focus:ring-2 disabled:opacity-50"&gt;...&lt;/button&gt;
+
+&lt;p className="text-gray-900 dark:text-gray-100"&gt;...&lt;/p&gt;</code></pre>
+    <p>Pendekatannya <strong>mobile-first</strong>: class tanpa prefix berlaku untuk semua ukuran, prefix <code>md:</code> berlaku dari ukuran itu <em>ke atas</em>.</p>
+
+    <h3>Merapikan class yang panjang</h3>
+    <p>Jangan membuat class CSS baru kalau class Tailwind terasa panjang. <strong>Buat komponen React</strong> agar bisa dipakai ulang:</p>
+    <pre><code>type ButtonProps = React.ButtonHTMLAttributes&lt;HTMLButtonElement&gt; &amp; {
+  variant?: "primary" | "danger";
+};
+
+const styles = {
+  primary: "bg-blue-600 hover:bg-blue-700",
+  danger: "bg-red-600 hover:bg-red-700",
+};
+
+export function Button({ variant = "primary", className = "", ...props }: ButtonProps) {
+  return (
+    &lt;button
+      className={`rounded-lg px-4 py-2 text-white ${styles[variant]} ${className}`}
+      {...props}
+    /&gt;
+  );
+}</code></pre>
+    <div class="warn"><strong>Jangan merakit nama class secara dinamis</strong>
+<pre><code>// ❌ Tailwind tidak menemukan class ini saat build
+className={`bg-${color}-600`}
+
+// ✅ tulis nama class utuh
+const map = { blue: "bg-blue-600", red: "bg-red-600" };
+className={map[color]}</code></pre></div>
+    <p>Tip: ekstensi <em>Tailwind CSS IntelliSense</em> di VS Code memberi autocomplete dan pratinjau nilai class.</p>
+
+    <h2>4.2 Ant Design (antd)</h2>
+    <p>Ant Design adalah pustaka komponen siap pakai yang lengkap: Table, Form, Modal, DatePicker, Select, dll. Cocok untuk aplikasi admin/dashboard karena Anda tidak perlu membuat semuanya dari nol.</p>
+    <pre><code>npm install antd</code></pre>
+
+    <h3>Form dengan validasi</h3>
+    <pre><code>import { Button, Form, Input, message } from "antd";
+
+type LoginValues = { email: string; password: string };
+
+export function LoginForm() {
+  const onFinish = (values: LoginValues) =&gt; {     // dipanggil hanya jika validasi lolos
+    console.log(values);
+    message.success("Berhasil masuk");
+  };
+
+  return (
+    &lt;Form layout="vertical" onFinish={onFinish}&gt;
+      &lt;Form.Item
+        label="Email"
+        name="email"
+        rules={[
+          { required: true, message: "Email wajib diisi" },
+          { type: "email", message: "Format email tidak valid" },
+        ]}
+      &gt;
+        &lt;Input /&gt;
+      &lt;/Form.Item&gt;
+      &lt;Form.Item label="Password" name="password" rules={[{ required: true, min: 8 }]}&gt;
+        &lt;Input.Password /&gt;
+      &lt;/Form.Item&gt;
+      &lt;Button type="primary" htmlType="submit"&gt;Masuk&lt;/Button&gt;
+    &lt;/Form&gt;
+  );
+}</code></pre>
+
+    <h3>Table</h3>
+    <pre><code>import { Table } from "antd";
+import type { TableProps } from "antd";
+
+type User = { id: number; name: string; email: string };
+
+const columns: TableProps&lt;User&gt;["columns"] = [
+  { title: "Nama", dataIndex: "name", sorter: (a, b) =&gt; a.name.localeCompare(b.name) },
+  { title: "Email", dataIndex: "email" },
+  {
+    title: "Aksi",
+    render: (_, record) =&gt; &lt;a onClick={() =&gt; console.log(record.id)}&gt;Edit&lt;/a&gt;,
+  },
+];
+
+export function UserTable({ data, loading }: { data: User[]; loading: boolean }) {
+  return &lt;Table rowKey="id" columns={columns} dataSource={data} loading={loading} /&gt;;
+}</code></pre>
+
+    <h3>Tema (warna merek)</h3>
+    <pre><code>import { ConfigProvider } from "antd";
+
+&lt;ConfigProvider theme={{ token: { colorPrimary: "#2563eb", borderRadius: 8 } }}&gt;
+  &lt;App /&gt;
+&lt;/ConfigProvider&gt;</code></pre>
+    <p>Ubah tampilan lewat <code>theme.token</code> di <code>ConfigProvider</code>, jangan menimpa CSS internal antd.</p>
+
+    <h3>Tailwind atau Ant Design?</h3>
+    <table>
+      <tr><th>Kebutuhan</th><th>Pilih</th></tr>
+      <tr><td>Komponen kompleks (tabel, form, date picker, modal)</td><td>Ant Design</td></tr>
+      <tr><td>Layout halaman, kartu, spasi, tampilan custom sesuai Figma</td><td>Tailwind</td></tr>
+      <tr><td>Keduanya dalam satu proyek</td><td>Boleh. antd untuk komponen, Tailwind untuk layout dan penyesuaian</td></tr>
+    </table>
+
+    <h2>4.3 Membaca desain Figma</h2>
+    <p>Figma adalah sumber acuan tampilan dari tim UI/UX. Tugas Anda: membuat hasil di browser <strong>sepersis mungkin</strong> dan menanyakan hal yang tidak jelas.</p>
+
+    <h3>Istilah penting</h3>
+    <table>
+      <tr><th>Istilah di Figma</th><th>Padanan di kode</th></tr>
+      <tr><td>Frame</td><td>Wadah/layout (<code>&lt;div&gt;</code>), artboard satu layar</td></tr>
+      <tr><td>Auto layout</td><td>Flexbox: arah (<code>flex-row/col</code>), jarak (<code>gap</code>), padding</td></tr>
+      <tr><td>Component / Variant</td><td>Komponen React dengan props (mis. <code>variant="primary"</code>)</td></tr>
+      <tr><td>Styles / Variables</td><td>Design token: warna, tipografi, spasi (dikonfigurasi di Tailwind/tema antd)</td></tr>
+      <tr><td>Constraints / Resizing (Fill, Hug, Fixed)</td><td>Fill ≈ <code>w-full</code>/<code>flex-1</code>, Hug ≈ lebar mengikuti isi, Fixed ≈ lebar tetap</td></tr>
+    </table>
+
+    <h3>Langkah kerja</h3>
+    <ol>
+      <li>Buka desain, aktifkan <a href="https://help.figma.com/hc/en-us/articles/15023124644247-Guide-to-Dev-Mode">Dev Mode</a> untuk melihat ukuran, warna, font, dan jarak.</li>
+      <li>Klik elemen, lalu catat <em>padding, gap, font-size, font-weight, line-height, warna, radius</em>.</li>
+      <li>Pecah layar menjadi komponen (header, kartu, form) sebelum mulai menulis kode.</li>
+      <li>Pakai nilai dari token/tema bila ada. Jangan memakai warna acak yang "mirip".</li>
+      <li>Ekspor aset (ikon, gambar) dari Figma. Format SVG untuk ikon.</li>
+      <li>Cek semua kondisi: hover, disabled, error, loading, kosong, dan tampilan mobile (kalau desainnya tersedia).</li>
+      <li>Letakkan hasil di samping desain dan bandingkan.</li>
+    </ol>
+    <div class="note"><strong>Kalau desain tidak lengkap</strong>Tanyakan ke tim UI/UX, jangan menebak. Contoh: "Tampilan tabel saat data kosong dan saat loading belum ada di desain, bagaimana?"</div>
+
+    <h2>4.4 Aksesibilitas dasar</h2>
+    <ul>
+      <li>Kontras teks cukup terang/gelap terhadap latar.</li>
+      <li>Semua elemen interaktif bisa dipakai dengan keyboard (<code>Tab</code>, <code>Enter</code>) dan terlihat fokusnya.</li>
+      <li>Gambar punya <code>alt</code>, input punya label, tombol ikon punya <code>aria-label</code>.</li>
+    </ul>
+
+    <div class="task"><strong>Latihan 4</strong>
+      <ol>
+        <li>Dari desain Figma yang diberikan mentor, buat halaman daftar pengguna: judul, kolom pencarian, dan <code>Table</code> antd.</li>
+        <li>Buat komponen <code>Button</code> kustom dengan Tailwind dan dua variant, sesuai desain.</li>
+        <li>Pastikan tampilan benar di lebar 375px (HP) dan 1280px (desktop).</li>
+        <li>Tempel screenshot hasil di samping desain Figma pada deskripsi PR.</li>
+      </ol>
+    </div>
+
+    <div class="refs"><strong>Belajar lebih lanjut</strong>
+      <ul>
+        <li><a href="https://tailwindcss.com/docs">Dokumentasi Tailwind CSS</a> (ada kolom pencarian, sering dipakai sehari-hari)</li>
+        <li><a href="https://ant.design/components/overview">Ant Design: daftar komponen</a> · <a href="https://ant.design/docs/react/customize-theme">Kustomisasi tema</a></li>
+        <li><a href="https://help.figma.com/hc/en-us">Figma Help Center</a> · <a href="https://help.figma.com/hc/en-us/articles/360040451373-Explore-auto-layout-properties">Auto layout</a></li>
+        <li><a href="https://web.dev/learn/css">web.dev: Learn CSS</a> · <a href="https://web.dev/learn/accessibility">Learn Accessibility</a></li>
+      </ul>
+    </div>
+
+    <div id="pager"></div>
+  </main>
+  <script src="../assets/app.js" data-root=".."></script>
+</body>
+</html>

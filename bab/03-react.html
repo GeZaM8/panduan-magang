@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>React, Next.js &amp; Vite · Panduan Magang Frontend</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <nav id="sidebar"></nav>
+  <main>
+    <h1>3. React, Next.js &amp; Vite</h1>
+
+    <div class="goals"><strong>Setelah bab ini Anda bisa:</strong>
+      <ul>
+        <li>Menjelaskan konsep komponen, props, dan state.</li>
+        <li>Membuat form, daftar, dan tampilan kondisional di React dengan TypeScript.</li>
+        <li>Memakai <code>useEffect</code> dengan benar dan membuat custom hook.</li>
+        <li>Membedakan Vite (SPA) dan Next.js, serta tahu posisi Vue.</li>
+      </ul>
+    </div>
+
+    <h2>3.1 Cara berpikir di React</h2>
+    <p>React membangun UI dari <strong>komponen</strong>: potongan UI mandiri yang bisa dipakai ulang. Halaman adalah susunan (pohon) komponen. Konsep intinya:</p>
+    <blockquote><strong>UI = fungsi dari state.</strong> Anda tidak memerintahkan "ubah teks ini". Anda mengubah <em>data</em> (state), dan React menggambar ulang tampilannya otomatis.</blockquote>
+    <p>Bacaan wajib sebelum lanjut: <a href="https://react.dev/learn/thinking-in-react">Thinking in React</a>.</p>
+
+    <h2>3.2 Membuat proyek dengan Vite</h2>
+    <pre><code>npm create vite@latest nama-proyek -- --template react-ts
+cd nama-proyek
+npm install
+npm run dev</code></pre>
+    <p>Struktur awal yang perlu dikenali:</p>
+    <table>
+      <tr><th>File/Folder</th><th>Fungsi</th></tr>
+      <tr><td><code>index.html</code></td><td>Halaman HTML tunggal; React "menempel" di <code>&lt;div id="root"&gt;</code></td></tr>
+      <tr><td><code>src/main.tsx</code></td><td>Titik masuk aplikasi</td></tr>
+      <tr><td><code>src/App.tsx</code></td><td>Komponen utama</td></tr>
+      <tr><td><code>vite.config.ts</code></td><td>Konfigurasi Vite</td></tr>
+      <tr><td><code>tsconfig.json</code></td><td>Konfigurasi TypeScript</td></tr>
+    </table>
+
+    <h2>3.3 JSX dan komponen</h2>
+    <p>JSX adalah sintaks mirip HTML di dalam JavaScript. Komponen adalah <strong>fungsi yang mengembalikan JSX</strong>, dan namanya harus diawali huruf besar.</p>
+    <pre><code>type GreetingProps = { name: string };
+
+export function Greeting({ name }: GreetingProps) {
+  return &lt;h1 className="title"&gt;Halo, {name}!&lt;/h1&gt;;
+}
+
+// dipakai:
+&lt;Greeting name="Ani" /&gt;</code></pre>
+    <p>Aturan JSX yang sering bikin error:</p>
+    <ul>
+      <li>Hanya boleh ada <strong>satu elemen akar</strong>. Bungkus dengan <code>&lt;div&gt;</code> atau fragment <code>&lt;&gt;...&lt;/&gt;</code>.</li>
+      <li>Pakai <code>className</code> (bukan <code>class</code>) dan <code>htmlFor</code> (bukan <code>for</code>).</li>
+      <li>Semua tag harus ditutup: <code>&lt;input /&gt;</code>, <code>&lt;img /&gt;</code>.</li>
+      <li>Ekspresi JavaScript ditulis di dalam <code>{ }</code>.</li>
+    </ul>
+
+    <h2>3.4 Props: data dari induk ke anak</h2>
+    <p>Props adalah "argumen" komponen. Props bersifat <strong>read-only</strong>. Komponen tidak boleh mengubah props-nya sendiri.</p>
+    <pre><code>type CardProps = {
+  title: string;
+  children: React.ReactNode;   // isi di antara tag pembuka dan penutup
+  onClose?: () =&gt; void;        // fungsi callback (opsional)
+};
+
+export function Card({ title, children, onClose }: CardProps) {
+  return (
+    &lt;section className="card"&gt;
+      &lt;h2&gt;{title}&lt;/h2&gt;
+      {children}
+      {onClose &amp;&amp; &lt;button onClick={onClose}&gt;Tutup&lt;/button&gt;}
+    &lt;/section&gt;
+  );
+}
+
+&lt;Card title="Profil" onClose={() =&gt; console.log("ditutup")}&gt;
+  &lt;p&gt;Isi kartu&lt;/p&gt;
+&lt;/Card&gt;</code></pre>
+
+    <h2>3.5 State: data yang bisa berubah</h2>
+    <p><code>useState</code> menyimpan data yang, jika berubah, membuat komponen <strong>di-render ulang</strong>.</p>
+    <pre><code>import { useState } from "react";
+
+export function Counter() {
+  const [count, setCount] = useState(0);   // [nilai, fungsi pengubah]
+
+  return (
+    &lt;button onClick={() =&gt; setCount(count + 1)}&gt;
+      Diklik {count} kali
+    &lt;/button&gt;
+  );
+}</code></pre>
+
+    <div class="warn"><strong>Aturan emas: jangan ubah state langsung (immutability)</strong>
+<pre><code>// ❌ SALAH: React tidak tahu ada perubahan
+todos.push(newTodo);
+setTodos(todos);
+
+// ✅ BENAR: buat array baru
+setTodos([...todos, newTodo]);                           // tambah
+setTodos(todos.filter((t) =&gt; t.id !== id));              // hapus
+setTodos(todos.map((t) =&gt; t.id === id ? { ...t, done: true } : t)); // ubah satu item</code></pre>
+    </div>
+
+    <p>Bacaan: <a href="https://react.dev/learn/state-a-components-memory">State: Ingatan Komponen</a>.</p>
+
+    <h2>3.6 Event dan form (controlled input)</h2>
+    <p>Pada <em>controlled input</em>, nilai input disimpan di state, sehingga React yang memegang kendali.</p>
+    <pre><code>import { useState, type FormEvent } from "react";
+
+export function AddTodo({ onAdd }: { onAdd: (text: string) =&gt; void }) {
+  const [text, setText] = useState("");
+
+  function handleSubmit(e: FormEvent) {
+    e.preventDefault();          // cegah halaman reload
+    if (!text.trim()) return;
+    onAdd(text.trim());
+    setText("");
+  }
+
+  return (
+    &lt;form onSubmit={handleSubmit}&gt;
+      &lt;input value={text} onChange={(e) =&gt; setText(e.target.value)} /&gt;
+      &lt;button type="submit"&gt;Tambah&lt;/button&gt;
+    &lt;/form&gt;
+  );
+}</code></pre>
+
+    <h2>3.7 Menampilkan daftar dan kondisi</h2>
+    <pre><code>type Todo = { id: number; text: string; done: boolean };
+
+export function TodoList({ todos }: { todos: Todo[] }) {
+  if (todos.length === 0) return &lt;p&gt;Belum ada tugas.&lt;/p&gt;;   // kondisi kosong
+
+  return (
+    &lt;ul&gt;
+      {todos.map((t) =&gt; (
+        &lt;li key={t.id}&gt;{t.text} {t.done ? "✅" : "⏳"}&lt;/li&gt;
+      ))}
+    &lt;/ul&gt;
+  );
+}</code></pre>
+    <p><code>key</code> wajib ada dan harus <strong>unik &amp; stabil</strong> (pakai id dari data, bukan index array) supaya React bisa melacak item saat daftar berubah.</p>
+
+    <h2>3.8 useEffect: menjalankan efek samping</h2>
+    <p><code>useEffect</code> dipakai untuk hal di luar render: berlangganan event, mengubah <code>document.title</code>, timer, dll.</p>
+    <pre><code>import { useEffect, useState } from "react";
+
+function WindowWidth() {
+  const [width, setWidth] = useState(window.innerWidth);
+
+  useEffect(() =&gt; {
+    const onResize = () =&gt; setWidth(window.innerWidth);
+    window.addEventListener("resize", onResize);
+    return () =&gt; window.removeEventListener("resize", onResize); // cleanup
+  }, []);   // [] = jalankan sekali saat komponen muncul
+
+  return &lt;p&gt;Lebar: {width}px&lt;/p&gt;;
+}</code></pre>
+    <ul>
+      <li>Array kedua (<em>dependency array</em>) menentukan kapan efek dijalankan ulang: <code>[]</code> sekali, <code>[x]</code> setiap <code>x</code> berubah.</li>
+      <li>Fungsi yang di-return adalah <em>cleanup</em>, dijalankan saat komponen dilepas.</li>
+    </ul>
+    <div class="note"><strong>Jangan pakai useEffect untuk mengambil data API</strong>Di proyek kita, pengambilan data memakai TanStack Query (bab 5). Hasilnya lebih sedikit bug (cache, loading, error, retry sudah ditangani). Baca juga <a href="https://react.dev/learn/you-might-not-need-an-effect">You Might Not Need an Effect</a>.</div>
+
+    <h2>3.9 Custom hook</h2>
+    <p>Custom hook adalah fungsi berawalan <code>use</code> yang membungkus logika agar bisa dipakai ulang.</p>
+    <pre><code>import { useState } from "react";
+
+export function useToggle(initial = false) {
+  const [on, setOn] = useState(initial);
+  const toggle = () =&gt; setOn((v) =&gt; !v);
+  return { on, toggle };
+}
+
+// dipakai
+const { on, toggle } = useToggle();</code></pre>
+    <p>Aturan hook: hanya dipanggil di <strong>level atas</strong> komponen/hook (bukan di dalam <code>if</code>, loop, atau fungsi biasa).</p>
+
+    <h2>3.10 Routing</h2>
+    <p>Routing menentukan komponen apa yang tampil untuk URL tertentu.</p>
+    <ul>
+      <li><strong>Vite (SPA):</strong> pakai library routing, misalnya <a href="https://reactrouter.com/home">React Router</a> atau <a href="https://tanstack.com/router/latest">TanStack Router</a>. Ikuti yang dipakai proyek.</li>
+      <li><strong>Next.js:</strong> routing bawaan berbasis folder (lihat bawah).</li>
+    </ul>
+
+    <h2>3.11 Vite vs Next.js vs Vue</h2>
+    <table>
+      <tr><th></th><th>Vite + React</th><th>Next.js</th><th>Vue</th></tr>
+      <tr><td>Jenis</td><td>Build tool/dev server (SPA)</td><td>Framework React lengkap</td><td>Framework UI alternatif</td></tr>
+      <tr><td>Render</td><td>Di browser (client-side)</td><td>Server &amp; client (SSR/SSG)</td><td>Client (bisa SSR via Nuxt)</td></tr>
+      <tr><td>Routing</td><td>Pasang library sendiri</td><td>Bawaan, berbasis folder</td><td>Vue Router</td></tr>
+      <tr><td>Cocok untuk</td><td>Dashboard/admin di balik login</td><td>Halaman publik yang butuh SEO</td><td>Proyek yang sudah memakai Vue</td></tr>
+      <tr><td>Dokumentasi</td><td><a href="https://vite.dev/guide/">vite.dev</a></td><td><a href="https://nextjs.org/docs">nextjs.org/docs</a></td><td><a href="https://vuejs.org/guide/introduction.html">vuejs.org</a></td></tr>
+    </table>
+
+    <h3>Dasar Next.js (App Router)</h3>
+    <pre><code>app/
+├── layout.tsx          # kerangka yang membungkus semua halaman
+├── page.tsx            # halaman untuk URL "/"
+└── users/
+    ├── page.tsx        # URL "/users"
+    └── [id]/
+        └── page.tsx    # URL "/users/123" (parameter dinamis)</code></pre>
+    <p>Di Next.js, komponen secara bawaan adalah <strong>Server Component</strong> (dirender di server, tidak bisa memakai <code>useState</code>/<code>onClick</code>). Kalau butuh state, hooks, atau event browser, tulis <code>"use client"</code> di baris paling atas file:</p>
+    <pre><code>"use client";
+
+import { useState } from "react";
+export function LikeButton() { /* boleh pakai useState di sini */ }</code></pre>
+
+    <h3>Sedikit tentang Vue</h3>
+    <p>Vue punya tujuan serupa dengan React, tetapi gayanya berbeda: template terpisah dari logika (Single File Component), reaktivitas lewat <code>ref()</code>.</p>
+    <pre><code>&lt;script setup lang="ts"&gt;
+import { ref } from "vue";
+const count = ref(0);
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;button @click="count++"&gt;Diklik {{ count }} kali&lt;/button&gt;
+&lt;/template&gt;</code></pre>
+    <p>Konsep dari bab ini (komponen, props, state, routing) tetap berlaku di Vue. Hanya sintaksnya berbeda.</p>
+
+    <h2>3.12 Kesalahan umum pemula</h2>
+    <table>
+      <tr><th>Gejala</th><th>Penyebab umum</th></tr>
+      <tr><td>Tampilan tidak berubah setelah <code>setState</code></td><td>State diubah langsung (mutasi), bukan dibuat objek/array baru</td></tr>
+      <tr><td>Warning "each child should have a unique key"</td><td>Lupa <code>key</code> pada <code>map</code></td></tr>
+      <tr><td>Render berulang tanpa henti (infinite loop)</td><td>Memanggil <code>setState</code> langsung di badan komponen, atau <code>useEffect</code> tanpa dependency array yang benar</td></tr>
+      <tr><td>Halaman reload saat submit form</td><td>Lupa <code>e.preventDefault()</code></td></tr>
+      <tr><td><code>Cannot read properties of undefined</code></td><td>Mengakses data yang belum ada. Tangani kondisi loading/kosong, atau pakai <code>?.</code></td></tr>
+    </table>
+    <p>Tool bantu: ekstensi browser <a href="https://react.dev/learn/react-developer-tools">React Developer Tools</a> untuk melihat pohon komponen, props, dan state.</p>
+
+    <div class="task"><strong>Latihan 3: Aplikasi Todo</strong>
+      <ol>
+        <li>Buat proyek Vite (<code>react-ts</code>).</li>
+        <li>Komponen: <code>AddTodo</code> (form), <code>TodoList</code>, <code>TodoItem</code>.</li>
+        <li>Fitur: tambah, hapus, tandai selesai, filter (semua/aktif/selesai), dan teks "Belum ada tugas" saat kosong.</li>
+        <li>Semua props dan state wajib bertipe (TypeScript), tanpa <code>any</code>.</li>
+        <li>Bonus: simpan ke <code>localStorage</code> memakai custom hook <code>useLocalStorage</code>.</li>
+      </ol>
+    </div>
+
+    <div class="refs"><strong>Belajar lebih lanjut</strong>
+      <ul>
+        <li><a href="https://react.dev/learn">React: Learn</a> (tutorial resmi, wajib)</li>
+        <li><a href="https://react.dev/learn/typescript">React + TypeScript</a></li>
+        <li><a href="https://react.dev/reference/react/hooks">Daftar semua Hooks</a></li>
+        <li><a href="https://nextjs.org/learn">Next.js Learn</a> (kursus resmi)</li>
+        <li><a href="https://vite.dev/guide/">Vite Guide</a> · <a href="https://vuejs.org/tutorial/">Vue Tutorial interaktif</a></li>
+      </ul>
+    </div>
+
+    <div id="pager"></div>
+  </main>
+  <script src="../assets/app.js" data-root=".."></script>
+</body>
+</html>

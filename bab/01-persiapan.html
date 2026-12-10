@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Persiapan &amp; Alur Kerja · Panduan Magang Frontend</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <nav id="sidebar"></nav>
+  <main>
+    <h1>1. Persiapan &amp; Alur Kerja</h1>
+
+    <div class="goals"><strong>Setelah bab ini Anda bisa:</strong>
+      <ul>
+        <li>Memasang dan mengecek tools dasar (Node.js, git, editor, Postman).</li>
+        <li>Memakai terminal untuk perintah dasar.</li>
+        <li>Menjelaskan apa itu <code>package.json</code> dan menjalankan script proyek.</li>
+        <li>Bekerja dengan git: branch, commit, push, dan Pull Request.</li>
+      </ul>
+    </div>
+
+    <h2>1.1 Tools yang dibutuhkan</h2>
+    <table>
+      <tr><th>Tool</th><th>Untuk apa</th><th>Unduh / dokumentasi</th></tr>
+      <tr><td>Node.js (versi LTS)</td><td>Menjalankan JavaScript di luar browser. Semua tools frontend (Vite, Next.js, dll.) berjalan di atas Node.</td><td><a href="https://nodejs.org/en/download">nodejs.org</a></td></tr>
+      <tr><td>npm</td><td>Package manager: memasang library. Ikut terpasang bersama Node.js.</td><td><a href="https://docs.npmjs.com/about-npm">docs.npmjs.com</a></td></tr>
+      <tr><td>git</td><td>Mencatat riwayat perubahan kode dan berkolaborasi.</td><td><a href="https://git-scm.com/downloads">git-scm.com</a></td></tr>
+      <tr><td>VS Code</td><td>Editor kode. Pasang ekstensi ESLint, Prettier, dan Tailwind CSS IntelliSense.</td><td><a href="https://code.visualstudio.com/docs">code.visualstudio.com</a></td></tr>
+      <tr><td>Postman</td><td>Mencoba endpoint API backend tanpa menulis kode.</td><td><a href="https://learning.postman.com/docs/getting-started/overview/">learning.postman.com</a></td></tr>
+      <tr><td>Browser + DevTools</td><td>Chrome atau Firefox. Tekan <code>F12</code> untuk melihat Console, Network, dan Elements.</td><td><a href="https://developer.chrome.com/docs/devtools">Chrome DevTools</a></td></tr>
+    </table>
+
+    <p>Setelah terpasang, cek di terminal:</p>
+    <pre><code>node -v     # contoh: v22.x.x
+npm -v      # contoh: 10.x.x
+git --version</code></pre>
+    <div class="note"><strong>Tip</strong>Kalau perintah tidak dikenali (<code>command not found</code>), tutup dan buka lagi terminal, atau cek apakah instalasinya sudah selesai. Kalau masih gagal, tanya mentor.</div>
+
+    <h2>1.2 Terminal dasar</h2>
+    <p>Banyak pekerjaan frontend dilakukan lewat terminal. Perintah yang paling sering dipakai:</p>
+    <table>
+      <tr><th>Perintah</th><th>Fungsi</th></tr>
+      <tr><td><code>pwd</code></td><td>Menampilkan folder tempat Anda berada</td></tr>
+      <tr><td><code>ls</code></td><td>Menampilkan isi folder (di Windows CMD: <code>dir</code>)</td></tr>
+      <tr><td><code>cd nama-folder</code></td><td>Masuk ke folder. <code>cd ..</code> untuk naik satu level</td></tr>
+      <tr><td><code>mkdir nama</code></td><td>Membuat folder</td></tr>
+      <tr><td><code>Ctrl + C</code></td><td>Menghentikan program yang sedang berjalan (misalnya dev server)</td></tr>
+    </table>
+
+    <h2>1.3 Mengenal <code>package.json</code> dan npm</h2>
+    <p>Setiap proyek frontend punya file <code>package.json</code>. Isinya daftar library yang dipakai (<code>dependencies</code>) dan perintah pintasan (<code>scripts</code>).</p>
+    <pre><code>{
+  "name": "proyek-saya",
+  "scripts": {
+    "dev": "vite",          // menjalankan server pengembangan
+    "build": "vite build",  // membuat versi produksi
+    "lint": "eslint ."      // memeriksa gaya/kesalahan kode
+  },
+  "dependencies": {
+    "react": "^19.0.0"
+  }
+}</code></pre>
+    <p>Perintah npm yang akan sering Anda pakai:</p>
+    <pre><code>npm install            # memasang semua library di package.json (jalankan setelah clone)
+npm install nama-lib   # menambah library baru
+npm run dev            # menjalankan script "dev"
+npm run build          # build produksi</code></pre>
+    <div class="note"><strong>Folder <code>node_modules</code></strong>Berisi hasil instalasi library dan ukurannya besar. Folder ini <strong>tidak boleh</strong> di-commit ke git (sudah diabaikan lewat <code>.gitignore</code>). Kalau hilang, cukup jalankan <code>npm install</code>.</div>
+
+    <h2>1.4 Memahami git</h2>
+    <p>Git adalah "mesin waktu" untuk kode. Ia menyimpan riwayat perubahan sehingga Anda bisa kembali ke versi sebelumnya, dan banyak orang bisa mengerjakan proyek yang sama tanpa saling menimpa.</p>
+
+    <h3>Empat tempat yang perlu dipahami</h3>
+    <table>
+      <tr><th>Tempat</th><th>Artinya</th></tr>
+      <tr><td>Working directory</td><td>File yang sedang Anda edit</td></tr>
+      <tr><td>Staging area</td><td>Perubahan yang sudah Anda tandai untuk masuk commit berikutnya (<code>git add</code>)</td></tr>
+      <tr><td>Local repository</td><td>Riwayat commit di komputer Anda (<code>git commit</code>)</td></tr>
+      <tr><td>Remote</td><td>Salinan repo di server, misalnya GitHub/GitLab (<code>git push</code> / <code>git pull</code>)</td></tr>
+    </table>
+
+    <h3>Konfigurasi awal (sekali saja)</h3>
+    <pre><code>git config --global user.name "Nama Anda"
+git config --global user.email "email@contoh.com"</code></pre>
+
+    <h3>Alur kerja harian</h3>
+    <pre><code>git clone &lt;url-repo&gt;               # ambil proyek (sekali)
+git checkout main &amp;&amp; git pull       # pastikan main terbaru
+git checkout -b feat/halaman-login  # buat branch baru dari main
+
+# ... edit kode ...
+
+git status                          # lihat file apa yang berubah
+git diff                            # lihat isi perubahannya
+git add src/pages/Login.tsx         # tandai file untuk di-commit
+git commit -m "feat: tambah halaman login"
+git push -u origin feat/halaman-login
+# lalu buka Pull Request di GitHub/GitLab</code></pre>
+
+    <h3>Kenapa pakai branch?</h3>
+    <p>Branch adalah cabang kerja terpisah. <code>main</code> selalu berisi kode yang stabil, sedangkan pekerjaan Anda dilakukan di branch sendiri. Setelah selesai dan disetujui lewat Pull Request, branch digabung ke <code>main</code>.</p>
+
+    <h3>Pull Request (PR)</h3>
+    <p>PR adalah permintaan agar perubahan di branch Anda digabung ke <code>main</code>. Teman satu tim akan me-<em>review</em> kode Anda. Review bukan penilaian pribadi. Tujuannya menjaga kualitas dan berbagi pengetahuan. Isi PR yang baik:</p>
+    <ul>
+      <li><strong>Apa</strong> yang diubah dan <strong>kenapa</strong>.</li>
+      <li>Screenshot jika ada perubahan tampilan.</li>
+      <li>Cara mengetesnya.</li>
+    </ul>
+
+    <h3>Format pesan commit</h3>
+    <p>Kita memakai <a href="https://www.conventionalcommits.org/id/v1.0.0/">Conventional Commits</a>: <code>tipe: deskripsi singkat</code>.</p>
+    <table>
+      <tr><th>Tipe</th><th>Dipakai untuk</th><th>Contoh</th></tr>
+      <tr><td><code>feat</code></td><td>Fitur baru</td><td><code>feat: tambah filter tanggal</code></td></tr>
+      <tr><td><code>fix</code></td><td>Perbaikan bug</td><td><code>fix: perbaiki validasi email</code></td></tr>
+      <tr><td><code>refactor</code></td><td>Merapikan kode tanpa mengubah perilaku</td><td><code>refactor: pisahkan hook useUsers</code></td></tr>
+      <tr><td><code>style</code></td><td>Perubahan tampilan/format</td><td><code>style: rapikan spasi kartu</code></td></tr>
+      <tr><td><code>docs</code></td><td>Dokumentasi</td><td><code>docs: update README</code></td></tr>
+      <tr><td><code>chore</code></td><td>Hal teknis lain (dependensi, config)</td><td><code>chore: update vite</code></td></tr>
+    </table>
+
+    <h3>Konflik merge</h3>
+    <p>Konflik terjadi ketika dua orang mengubah baris yang sama. Git menandai bagian itu seperti ini:</p>
+    <pre><code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+const title = "Judul A";
+=======
+const title = "Judul B";
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; feat/lain</code></pre>
+    <p>Pilih versi yang benar (atau gabungkan), hapus tanda <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, <code>=======</code>, <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code>, lalu <code>git add</code> dan <code>git commit</code>. Jangan panik. Kalau ragu, minta mentor mendampingi.</p>
+
+    <div class="warn"><strong>Hindari</strong>
+      <ul>
+        <li><code>git push --force</code> tanpa izin mentor. Ini bisa menghapus pekerjaan orang lain.</li>
+        <li>Commit langsung ke <code>main</code>.</li>
+        <li>Commit file rahasia (<code>.env</code>, password, token API). Kalau terlanjur, segera beri tahu mentor.</li>
+      </ul>
+    </div>
+
+    <h2>1.5 Cara bertanya yang baik</h2>
+    <ol>
+      <li>Jelaskan <strong>tujuan</strong> Anda.</li>
+      <li>Sebutkan <strong>yang sudah dicoba</strong>.</li>
+      <li>Sertakan <strong>pesan error lengkap</strong> dan potongan kode terkait (bukan hanya foto layar sebagian).</li>
+    </ol>
+
+    <div class="task"><strong>Latihan 1</strong>
+      <ol>
+        <li>Pasang semua tools di atas dan tunjukkan hasil <code>node -v</code>, <code>npm -v</code>, <code>git --version</code>.</li>
+        <li>Clone repo latihan dari mentor, jalankan <code>npm install</code> lalu <code>npm run dev</code>, dan buka di browser.</li>
+        <li>Buat branch <code>latihan/nama-anda</code>, ubah teks satu halaman, commit dengan format Conventional Commits, push, dan buka PR.</li>
+      </ol>
+    </div>
+
+    <div class="refs"><strong>Belajar lebih lanjut</strong>
+      <ul>
+        <li><a href="https://git-scm.com/book/en/v2">Pro Git (buku gratis resmi)</a>: bab 1–3 sudah cukup untuk pemula</li>
+        <li><a href="https://learngitbranching.js.org/?locale=id">Learn Git Branching</a>: latihan git interaktif</li>
+        <li><a href="https://docs.npmjs.com/cli/v10/commands/npm-install">Dokumentasi <code>npm install</code></a></li>
+        <li><a href="https://docs.github.com/en/pull-requests">GitHub: tentang Pull Request</a></li>
+      </ul>
+    </div>
+
+    <div id="pager"></div>
+  </main>
+  <script src="../assets/app.js" data-root=".."></script>
+</body>
+</html>

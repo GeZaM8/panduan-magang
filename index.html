@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panduan Magang Frontend</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <nav id="sidebar"></nav>
+  <main>
+    <h1>Panduan Magang Frontend</h1>
+    <p>Selamat datang! Panduan ini menjelaskan stack frontend yang kita pakai dan cara kerjanya, dari nol sampai bisa menyelesaikan satu proyek kecil dengan alur kerja tim yang sebenarnya. Setiap istilah dijelaskan, setiap bab diberi contoh kode, dan di akhir bab ada link ke dokumentasi resmi untuk belajar lebih dalam.</p>
+
+    <h2>Apa itu "frontend"?</h2>
+    <p>Frontend adalah bagian aplikasi yang dilihat dan dipakai langsung oleh pengguna di browser: tampilan, tombol, form, dan interaksinya. Frontend tidak menyimpan data sendiri. Ia <strong>meminta data ke backend</strong> (di tim kita dibuat dengan Laravel atau Go) lewat API, lalu menampilkannya.</p>
+    <pre><code>Pengguna  ⇄  Frontend (browser)  ⇄  API Backend (Laravel / Go)  ⇄  Database (PostgreSQL / MySQL)</code></pre>
+
+    <h2>Stack yang dibahas</h2>
+    <table>
+      <tr><th>Kategori</th><th>Tools</th><th>Fungsinya</th></tr>
+      <tr><td>Bahasa</td><td>HTML, CSS, JavaScript, TypeScript</td><td>Dasar semua web. TypeScript = JavaScript + tipe data agar minim bug.</td></tr>
+      <tr><td>Framework</td><td>React, Next.js, Vite, Vue</td><td>Membangun UI dari komponen yang bisa dipakai ulang.</td></tr>
+      <tr><td>Styling</td><td>Tailwind CSS, Ant Design</td><td>Tailwind untuk styling cepat, Ant Design untuk komponen siap pakai (tabel, form, modal).</td></tr>
+      <tr><td>Data &amp; state</td><td>TanStack Query, Zustand</td><td>Mengambil data dari API dan mengelola state aplikasi.</td></tr>
+      <tr><td>Desain</td><td>Figma</td><td>Sumber acuan tampilan dari tim UI/UX.</td></tr>
+      <tr><td>Pendukung</td><td>git, Node.js, Docker, Postman</td><td>Versi kode, menjalankan tools, menjalankan layanan, dan mencoba API.</td></tr>
+    </table>
+
+    <h2>Jalur belajar</h2>
+    <table>
+      <tr><th>Bab</th><th>Isi</th><th>Estimasi</th></tr>
+      <tr><td><a href="bab/01-persiapan.html">1. Persiapan &amp; Alur Kerja</a></td><td>Install tools, git, branch, PR</td><td>1–2 hari</td></tr>
+      <tr><td><a href="bab/02-fondasi.html">2. Fondasi</a></td><td>HTML, CSS, JavaScript, TypeScript</td><td>3–5 hari</td></tr>
+      <tr><td><a href="bab/03-react.html">3. React, Next.js &amp; Vite</a></td><td>Komponen, state, hooks, routing</td><td>5–7 hari</td></tr>
+      <tr><td><a href="bab/04-styling.html">4. Styling &amp; Figma</a></td><td>Tailwind, Ant Design, membaca desain</td><td>3–4 hari</td></tr>
+      <tr><td><a href="bab/05-state-data.html">5. State &amp; Data</a></td><td>TanStack Query, Zustand, API</td><td>4–5 hari</td></tr>
+      <tr><td><a href="bab/06-praktik.html">6. Praktik &amp; Proyek Mini</a></td><td>Konvensi, proyek akhir, checklist PR</td><td>5–7 hari</td></tr>
+      <tr><td><a href="bab/07-referensi.html">7. Referensi &amp; Glosarium</a></td><td>Kumpulan link dan istilah</td><td>rujukan</td></tr>
+    </table>
+    <p class="muted">Estimasi hanya perkiraan. Kalau sudah menguasai suatu bab, kerjakan latihannya saja lalu lanjut.</p>
+
+    <h2>Cara belajar yang disarankan</h2>
+    <ol>
+      <li><strong>Ketik sendiri kodenya.</strong> Jangan hanya copy-paste. Mengetik membuat Anda memperhatikan detail.</li>
+      <li><strong>Kerjakan latihan di akhir bab</strong> sebelum lanjut.</li>
+      <li><strong>Baca error dengan teliti.</strong> Pesan error biasanya menyebutkan file dan baris masalahnya.</li>
+      <li><strong>Cari dulu, lalu tanya.</strong> Coba selama 30 menit (dokumentasi resmi, Google, console browser). Kalau masih buntu, tanya mentor sambil membawa: apa yang ingin dicapai, apa yang sudah dicoba, dan pesan error lengkapnya.</li>
+      <li><strong>Commit sering.</strong> Commit kecil lebih mudah dibatalkan kalau ada yang salah.</li>
+    </ol>
+
+    <div class="note"><strong>Catatan versi</strong>Library frontend sering berganti versi. Kalau contoh kode di sini berbeda dengan yang Anda lihat, cek dokumentasi resmi (link ada di tiap bab) dan tanya mentor versi mana yang dipakai di proyek.</div>
+  </main>
+  <script src="assets/app.js" data-root="."></script>
+</body>
+</html>

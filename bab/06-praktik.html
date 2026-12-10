@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Praktik &amp; Proyek Mini · Panduan Magang Frontend</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <nav id="sidebar"></nav>
+  <main>
+    <h1>6. Praktik &amp; Proyek Mini</h1>
+
+    <div class="goals"><strong>Setelah bab ini Anda bisa:</strong>
+      <ul>
+        <li>Menata proyek dengan struktur folder dan penamaan yang konsisten.</li>
+        <li>Men-debug masalah dengan DevTools secara sistematis.</li>
+        <li>Menyiapkan PR yang siap di-review dan menanggapi review.</li>
+        <li>Menyelesaikan proyek mini dari awal sampai akhir.</li>
+      </ul>
+    </div>
+
+    <h2>6.1 Struktur folder yang disarankan</h2>
+    <pre><code>src/
+├── components/     # komponen UI yang dipakai ulang (Button, Modal, PageHeader)
+├── features/       # per fitur: komponen + hook + service khusus fitur itu
+│   └── tasks/
+│       ├── TaskList.tsx
+│       ├── TaskForm.tsx
+│       ├── useTasks.ts      # hook TanStack Query
+│       └── api.ts           # fungsi pemanggil API
+├── pages/          # satu file per halaman/route
+├── services/       # http client dan konfigurasi API umum
+├── stores/         # store Zustand
+├── types/          # tipe TypeScript bersama
+├── utils/          # fungsi bantu murni (formatRupiah, formatTanggal)
+└── main.tsx</code></pre>
+    <p class="muted">Ikuti struktur yang sudah ada di proyek tempat Anda bekerja. Konsistensi lebih penting daripada selera pribadi.</p>
+
+    <h2>6.2 Konvensi kode</h2>
+    <table>
+      <tr><th>Hal</th><th>Aturan</th><th>Contoh</th></tr>
+      <tr><td>Komponen &amp; file komponen</td><td><code>PascalCase</code></td><td><code>TaskList.tsx</code></td></tr>
+      <tr><td>Hook</td><td>awalan <code>use</code>, <code>camelCase</code></td><td><code>useTasks</code></td></tr>
+      <tr><td>Variabel &amp; fungsi</td><td><code>camelCase</code></td><td><code>getUsers</code>, <code>isLoading</code></td></tr>
+      <tr><td>Konstanta</td><td><code>UPPER_SNAKE_CASE</code></td><td><code>MAX_PAGE_SIZE</code></td></tr>
+      <tr><td>Tipe</td><td><code>PascalCase</code></td><td><code>User</code>, <code>TaskFormValues</code></td></tr>
+      <tr><td>Boolean</td><td>awalan <code>is/has/can</code></td><td><code>isOpen</code>, <code>hasError</code></td></tr>
+    </table>
+    <p>Prinsip yang perlu diingat:</p>
+    <ul>
+      <li><strong>Satu komponen, satu tanggung jawab.</strong> Kalau komponen lebih dari ±150 baris atau mengerjakan banyak hal, pecah.</li>
+      <li><strong>Hindari <code>any</code></strong> dan <code>// @ts-ignore</code>. Selesaikan akar masalah tipenya.</li>
+      <li><strong>Jangan duplikasi.</strong> Logika yang sama di 3 tempat → jadikan fungsi/hook/komponen.</li>
+      <li><strong>Hapus kode mati</strong> dan <code>console.log</code> sisa debugging sebelum commit.</li>
+      <li>Biarkan <strong>ESLint &amp; Prettier</strong> merapikan format. Jangan berdebat soal gaya.</li>
+    </ul>
+
+    <h2>6.3 Debugging secara sistematis</h2>
+    <ol>
+      <li><strong>Baca pesan error</strong> sampai habis. Cari nama file dan nomor baris dari kode Anda (bukan dari <code>node_modules</code>).</li>
+      <li><strong>Tab Console</strong>: lihat error dan warning merah/kuning.</li>
+      <li><strong>Tab Network</strong>: cek apakah request terkirim, URL-nya benar, status code, dan isi respons. Banyak "bug frontend" ternyata masalah data/API.</li>
+      <li><strong>React DevTools</strong>: periksa props dan state komponen.</li>
+      <li><strong><code>console.log</code></strong> nilai yang dicurigai. Jangan menebak.</li>
+      <li><strong>Persempit masalah</strong>: matikan sebagian kode sampai ketemu bagian yang bermasalah.</li>
+      <li>Masih buntu setelah ±30 menit → <a href="01-persiapan.html">tanya mentor</a> dengan format yang baik.</li>
+    </ol>
+
+    <h2>6.4 Checklist sebelum membuka PR</h2>
+    <ul>
+      <li>☐ Aplikasi berjalan tanpa error di Console.</li>
+      <li>☐ <code>npm run lint</code> dan <code>npm run build</code> lolos (tidak ada error TypeScript).</li>
+      <li>☐ Tampilan dicek di lebar HP dan desktop.</li>
+      <li>☐ Kondisi <strong>loading, error, dan kosong</strong> ditangani.</li>
+      <li>☐ Sesuai desain Figma (bandingkan berdampingan).</li>
+      <li>☐ Tidak ada <code>console.log</code>, kode yang dikomentari, atau file yang tidak perlu.</li>
+      <li>☐ Tidak ada secret/<code>.env</code> yang ikut ter-commit.</li>
+      <li>☐ Commit memakai format Conventional Commits.</li>
+      <li>☐ Deskripsi PR berisi: apa, kenapa, cara tes, screenshot.</li>
+    </ul>
+
+    <h3>Menanggapi review</h3>
+    <ul>
+      <li>Baca komentar dengan terbuka. Review menilai kode, bukan Anda.</li>
+      <li>Kalau setuju, perbaiki lalu push commit baru ke branch yang sama (PR ter-update otomatis).</li>
+      <li>Kalau tidak paham atau tidak setuju, tanyakan alasannya dengan sopan.</li>
+      <li>Balas tiap komentar ("sudah diperbaiki" atau penjelasan) agar reviewer tahu statusnya.</li>
+    </ul>
+
+    <h2>6.5 Proyek mini: Task Manager</h2>
+    <p>Gabungkan semua materi dalam satu aplikasi manajemen tugas sederhana. Backend disediakan mentor (atau pakai mock API seperti <code>json-server</code> / JSONPlaceholder jika belum ada).</p>
+
+    <h3>Contoh kontrak API</h3>
+    <pre><code>POST /auth/login         body: { "email": "...", "password": "..." }
+                         → { "token": "abc123" }
+
+GET    /tasks?status=todo|done&amp;search=teks
+                         → [{ "id": 1, "title": "Belajar React", "status": "todo", "dueDate": "2026-12-20" }]
+POST   /tasks            body: { "title": "...", "dueDate": "..." }
+PATCH  /tasks/:id        body: { "status": "done" }
+DELETE /tasks/:id</code></pre>
+
+    <h3>Tahapan (milestone)</h3>
+    <table>
+      <tr><th>#</th><th>Tahap</th><th>Yang diuji</th></tr>
+      <tr><td>1</td><td>Setup: Vite + React + TypeScript + Tailwind + antd + TanStack Query + Zustand; ESLint &amp; Prettier jalan</td><td>Bab 1, 3, 4</td></tr>
+      <tr><td>2</td><td>Halaman login (form antd + validasi), token disimpan di Zustand, halaman lain diproteksi</td><td>Bab 4, 5</td></tr>
+      <tr><td>3</td><td>Daftar tugas (antd <code>Table</code>) dari API, dengan state loading/error/kosong</td><td>Bab 5</td></tr>
+      <tr><td>4</td><td>Tambah, ubah status, dan hapus tugas (<code>useMutation</code> + <code>invalidateQueries</code>), dengan konfirmasi sebelum hapus</td><td>Bab 3, 5</td></tr>
+      <tr><td>5</td><td>Pencarian dan filter status (disimpan di Zustand atau URL)</td><td>Bab 5</td></tr>
+      <tr><td>6</td><td>Tampilan sesuai Figma, responsif di HP</td><td>Bab 4</td></tr>
+      <tr><td>7</td><td>Rapikan, tulis README (cara menjalankan), buka PR akhir</td><td>Bab 1, 6</td></tr>
+    </table>
+
+    <h3>Kriteria penilaian</h3>
+    <table>
+      <tr><th>Aspek</th><th>Yang dilihat</th></tr>
+      <tr><td>Fungsi</td><td>Semua fitur berjalan; error ditangani dengan baik</td></tr>
+      <tr><td>Kode</td><td>Terstruktur, tipe jelas, tanpa <code>any</code>, tidak duplikatif</td></tr>
+      <tr><td>Tampilan</td><td>Sesuai desain, responsif, rapi</td></tr>
+      <tr><td>Git</td><td>Commit kecil dan bermakna, PR dengan deskripsi lengkap</td></tr>
+      <tr><td>Komunikasi</td><td>Bertanya dengan baik dan menanggapi review dengan terbuka</td></tr>
+    </table>
+
+    <div class="task"><strong>Latihan akhir</strong>Kerjakan proyek mini sampai tahap 7, buka PR, lalu presentasikan hasilnya (±10 menit) ke tim: apa yang dibuat, kendala yang dihadapi, dan yang dipelajari.</div>
+
+    <div class="refs"><strong>Belajar lebih lanjut</strong>
+      <ul>
+        <li><a href="https://react.dev/learn/thinking-in-react">Thinking in React</a> · <a href="https://react.dev/learn/choosing-the-state-structure">Memilih struktur state</a></li>
+        <li><a href="https://developer.chrome.com/docs/devtools/network">Chrome DevTools: Network</a> · <a href="https://developer.chrome.com/docs/devtools/console">Console</a></li>
+        <li><a href="https://eslint.org/docs/latest/">ESLint</a> · <a href="https://prettier.io/docs/">Prettier</a></li>
+        <li><a href="https://google.github.io/eng-practices/review/reviewer/">Google: Panduan code review</a> (sudut pandang reviewer)</li>
+      </ul>
+    </div>
+
+    <div id="pager"></div>
+  </main>
+  <script src="../assets/app.js" data-root=".."></script>
+</body>
+</html>

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fondasi · Panduan Magang Frontend</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <nav id="sidebar"></nav>
+  <main>
+    <h1>2. Fondasi: HTML, CSS, JavaScript, TypeScript</h1>
+
+    <div class="goals"><strong>Setelah bab ini Anda bisa:</strong>
+      <ul>
+        <li>Menulis HTML yang bermakna (semantic) dan mengatur layout dengan CSS Flexbox/Grid.</li>
+        <li>Memakai fitur JavaScript modern yang dipakai sehari-hari di React.</li>
+        <li>Memahami async/await dan memanggil API dengan <code>fetch</code>.</li>
+        <li>Menulis tipe dasar di TypeScript dan membaca pesan error tipe.</li>
+      </ul>
+    </div>
+
+    <div class="note"><strong>Kenapa harus belajar dasar dulu?</strong>React, Tailwind, dan Ant Design hanyalah lapisan di atas HTML, CSS, dan JavaScript. Kalau dasarnya kuat, error di framework jadi jauh lebih mudah dipahami.</div>
+
+    <h2>2.1 HTML</h2>
+    <p>HTML menentukan <strong>struktur dan makna</strong> halaman. Gunakan tag yang sesuai fungsinya (semantic HTML), bukan <code>&lt;div&gt;</code> untuk semuanya. Ini penting untuk aksesibilitas (pembaca layar) dan SEO.</p>
+    <pre><code>&lt;header&gt;
+  &lt;nav&gt;&lt;a href="/"&gt;Beranda&lt;/a&gt;&lt;/nav&gt;
+&lt;/header&gt;
+&lt;main&gt;
+  &lt;h1&gt;Judul Halaman&lt;/h1&gt;
+  &lt;section&gt;
+    &lt;h2&gt;Daftar Tugas&lt;/h2&gt;
+    &lt;ul&gt;
+      &lt;li&gt;Belajar HTML&lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/section&gt;
+  &lt;form&gt;
+    &lt;label for="email"&gt;Email&lt;/label&gt;
+    &lt;input id="email" type="email" required&gt;
+    &lt;button type="submit"&gt;Kirim&lt;/button&gt;
+  &lt;/form&gt;
+&lt;/main&gt;</code></pre>
+    <ul>
+      <li>Pakai <code>&lt;button&gt;</code> untuk aksi dan <code>&lt;a&gt;</code> untuk berpindah halaman. Jangan tertukar.</li>
+      <li>Setiap <code>&lt;input&gt;</code> perlu <code>&lt;label&gt;</code>.</li>
+      <li>Gambar perlu atribut <code>alt</code>.</li>
+    </ul>
+
+    <h2>2.2 CSS</h2>
+    <h3>Box model</h3>
+    <p>Setiap elemen adalah kotak berlapis: <strong>content → padding → border → margin</strong>. <code>padding</code> adalah jarak di dalam border, <code>margin</code> jarak di luar. Tambahkan ini agar lebar tidak "melebar" saat diberi padding:</p>
+    <pre><code>*, *::before, *::after { box-sizing: border-box; }</code></pre>
+    <p class="muted">Tailwind sudah menyertakan pengaturan ini secara bawaan.</p>
+
+    <h3>Flexbox: layout satu arah (baris atau kolom)</h3>
+    <pre><code>.toolbar {
+  display: flex;
+  justify-content: space-between; /* atur sumbu utama (horizontal) */
+  align-items: center;            /* atur sumbu silang (vertikal) */
+  gap: 12px;                      /* jarak antar item */
+}</code></pre>
+
+    <h3>Grid: layout dua arah (baris dan kolom)</h3>
+    <pre><code>.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr); /* 3 kolom sama lebar */
+  gap: 16px;
+}</code></pre>
+    <p><strong>Kapan pakai yang mana?</strong> Flexbox untuk menyusun item dalam satu baris/kolom (navbar, tombol berjajar). Grid untuk kisi (kartu, dashboard).</p>
+
+    <h3>Responsive</h3>
+    <p>Tampilan harus nyaman di HP dan desktop. Pakai <em>media query</em> dan pendekatan <strong>mobile-first</strong> (tulis gaya untuk layar kecil dulu, lalu tambah untuk layar besar).</p>
+    <pre><code>.cards { grid-template-columns: 1fr; }
+
+@media (min-width: 768px) {
+  .cards { grid-template-columns: repeat(3, 1fr); }
+}</code></pre>
+    <div class="note"><strong>Tip debugging</strong>Di browser tekan <code>F12</code> → tab <em>Elements</em>, klik elemen untuk melihat CSS-nya dan coba ubah nilainya langsung. Pakai ikon HP untuk mensimulasikan layar kecil.</div>
+
+    <h2>2.3 JavaScript modern</h2>
+    <h3>Variabel</h3>
+    <p>Gunakan <code>const</code> secara default, <code>let</code> kalau nilainya akan berubah. Hindari <code>var</code>.</p>
+    <pre><code>const name = "Ani";   // tidak bisa di-assign ulang
+let count = 0;
+count = count + 1;</code></pre>
+
+    <h3>Fungsi dan arrow function</h3>
+    <pre><code>function add(a, b) { return a + b; }
+const addArrow = (a, b) =&gt; a + b;   // sama, lebih ringkas</code></pre>
+
+    <h3>Template literal</h3>
+    <pre><code>const user = "Ani";
+console.log(`Halo, ${user}!`);</code></pre>
+
+    <h3>Destructuring dan spread</h3>
+    <p>Dipakai terus-menerus di React.</p>
+    <pre><code>const user = { id: 1, name: "Ani", city: "Bandung" };
+
+const { name, city } = user;            // ambil properti
+const updated = { ...user, city: "Jakarta" }; // salin objek + ubah satu field
+const list = [1, 2, 3];
+const more = [...list, 4];              // [1, 2, 3, 4]</code></pre>
+    <p>Perhatikan: <code>updated</code> adalah objek <strong>baru</strong>. <code>user</code> tidak berubah. Prinsip <em>immutability</em> ini sangat penting di React (lihat bab 3).</p>
+
+    <h3>Method array yang wajib hafal</h3>
+    <table>
+      <tr><th>Method</th><th>Fungsi</th><th>Contoh</th></tr>
+      <tr><td><code>map</code></td><td>Mengubah tiap item → array baru</td><td><code>[1,2,3].map(n =&gt; n * 2)</code> → <code>[2,4,6]</code></td></tr>
+      <tr><td><code>filter</code></td><td>Menyaring item</td><td><code>[1,2,3].filter(n =&gt; n &gt; 1)</code> → <code>[2,3]</code></td></tr>
+      <tr><td><code>find</code></td><td>Mengambil item pertama yang cocok</td><td><code>users.find(u =&gt; u.id === 2)</code></td></tr>
+      <tr><td><code>reduce</code></td><td>Menggabungkan jadi satu nilai</td><td><code>[1,2,3].reduce((s, n) =&gt; s + n, 0)</code> → <code>6</code></td></tr>
+      <tr><td><code>some</code> / <code>every</code></td><td>Cek ada / semua item memenuhi syarat</td><td><code>[1,2].some(n =&gt; n &gt; 1)</code> → <code>true</code></td></tr>
+    </table>
+
+    <h3>Optional chaining dan nullish coalescing</h3>
+    <pre><code>const city = user?.address?.city ?? "Tidak diketahui";
+// ?.  → berhenti dan beri undefined jika bagian sebelumnya null/undefined (tidak error)
+// ??  → pakai nilai kanan hanya jika kiri null/undefined (0 dan "" tetap dianggap nilai)</code></pre>
+
+    <h3>Modul (import / export)</h3>
+    <pre><code>// utils/format.js
+export function formatRupiah(n) {
+  return new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR" }).format(n);
+}
+
+// file lain
+import { formatRupiah } from "./utils/format";</code></pre>
+
+    <h3>Asynchronous: Promise, async/await, fetch</h3>
+    <p>Mengambil data dari server butuh waktu. JavaScript tidak menunggu dan membeku. Ia menjalankan kode lain dulu. Hasil yang "akan datang" dibungkus dalam <strong>Promise</strong>. <code>async/await</code> membuat kodenya terbaca seperti berurutan.</p>
+    <pre><code>async function getUsers() {
+  try {
+    const res = await fetch("https://api.contoh.com/users");
+    if (!res.ok) throw new Error(`HTTP ${res.status}`); // fetch TIDAK melempar error untuk 404/500
+    const data = await res.json();
+    return data;
+  } catch (err) {
+    console.error("Gagal mengambil data:", err);
+    throw err;
+  }
+}</code></pre>
+    <div class="warn"><strong>Jebakan umum</strong>Lupa <code>await</code> menghasilkan Promise, bukan datanya. Lupa mengecek <code>res.ok</code> membuat error 404/500 tidak terdeteksi.</div>
+
+    <h2>2.4 TypeScript</h2>
+    <p>TypeScript = JavaScript + <strong>tipe data</strong>. Editor dan compiler memberi tahu kesalahan <em>sebelum</em> kode dijalankan: salah ketik nama properti, lupa menangani <code>undefined</code>, salah jenis argumen.</p>
+    <pre><code>// JavaScript: error baru muncul saat dijalankan
+// TypeScript: editor langsung menandai merah
+function total(price: number, qty: number): number {
+  return price * qty;
+}
+total("100", 2); // ❌ Argument of type 'string' is not assignable to parameter of type 'number'</code></pre>
+
+    <h3>Tipe dasar</h3>
+    <pre><code>const name: string = "Ani";
+const age: number = 20;
+const active: boolean = true;
+const tags: string[] = ["a", "b"];
+const maybe: string | undefined = undefined;  // union: salah satu dari beberapa tipe</code></pre>
+
+    <h3>Object: <code>type</code> dan <code>interface</code></h3>
+    <pre><code>type User = {
+  id: number;
+  name: string;
+  email?: string;            // tanda ? = opsional
+  role: "admin" | "member";  // hanya boleh dua nilai ini
+};
+
+const u: User = { id: 1, name: "Ani", role: "admin" };</code></pre>
+    <p>Untuk kebutuhan kita, <code>type</code> dan <code>interface</code> hampir setara. Ikuti kebiasaan yang sudah ada di proyek.</p>
+
+    <h3>Tipe untuk respons API</h3>
+    <pre><code>type ApiResponse&lt;T&gt; = {
+  data: T;
+  message: string;
+};
+
+async function getUsers(): Promise&lt;ApiResponse&lt;User[]&gt;&gt; {
+  const res = await fetch("/api/users");
+  return res.json();
+}</code></pre>
+    <p><code>&lt;T&gt;</code> adalah <strong>generic</strong>: "tipe ini bisa diisi tipe apa saja". Anggap saja parameter untuk tipe. Anda cukup paham cara memakainya, belum perlu membuatnya yang rumit.</p>
+
+    <h3><code>any</code> vs <code>unknown</code></h3>
+    <ul>
+      <li><code>any</code> mematikan pengecekan tipe, sehingga TypeScript tidak berguna lagi. <strong>Hindari.</strong></li>
+      <li><code>unknown</code> berarti "belum tahu tipenya". Anda wajib mengeceknya dulu sebelum dipakai. Ini pilihan yang lebih aman.</li>
+    </ul>
+
+    <div class="note"><strong>Membaca error TypeScript</strong>Baca baris <em>paling bawah</em> dari pesan error panjang, biasanya di situ inti masalahnya. Arahkan kursor ke variabel di VS Code untuk melihat tipenya.</div>
+
+    <div class="task"><strong>Latihan 2</strong>
+      <ol>
+        <li>Buat halaman HTML dengan header, daftar 6 kartu (grid 1 kolom di HP, 3 kolom di desktop), dan footer.</li>
+        <li>Diberi <code>const users = [{ id: 1, name: "Ani", age: 20 }, ...]</code> (minimal 5 data), tulis kode untuk: (a) nama semua user dewasa (≥18), (b) rata-rata umur, (c) user dengan id 3.</li>
+        <li>Tulis <code>type User</code> dan fungsi <code>groupByAge(users: User[])</code> yang mengembalikan <code>{ adult: User[]; minor: User[] }</code>.</li>
+        <li>Panggil API publik (misalnya <code>https://jsonplaceholder.typicode.com/users</code>) dengan <code>fetch</code>, lengkap dengan pengecekan <code>res.ok</code> dan tipe respons.</li>
+      </ol>
+    </div>
+
+    <div class="refs"><strong>Belajar lebih lanjut</strong>
+      <ul>
+        <li><a href="https://developer.mozilla.org/en-US/docs/Learn_web_development">MDN: Learn web development</a> (referensi terbaik untuk HTML/CSS/JS)</li>
+        <li><a href="https://css-tricks.com/snippets/css/a-guide-to-flexbox/">CSS-Tricks: Panduan Flexbox</a> · <a href="https://css-tricks.com/snippets/css/complete-guide-grid/">Panduan Grid</a></li>
+        <li><a href="https://flexboxfroggy.com/#id">Flexbox Froggy</a> · <a href="https://cssgridgarden.com/#id">Grid Garden</a> (game latihan)</li>
+        <li><a href="https://id.javascript.info/">javascript.info (bahasa Indonesia)</a></li>
+        <li><a href="https://www.typescriptlang.org/docs/handbook/typescript-in-5-minutes.html">TypeScript dalam 5 menit</a> · <a href="https://www.typescriptlang.org/docs/handbook/intro.html">Handbook</a></li>
+      </ul>
+    </div>
+
+    <div id="pager"></div>
+  </main>
+  <script src="../assets/app.js" data-root=".."></script>
+</body>
+</html>
