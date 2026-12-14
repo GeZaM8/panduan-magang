@@ -192,11 +192,19 @@ export function UserTable({ data, loading }: { data: User[]; loading: boolean })
       <li>Gambar punya <code>alt</code>, input punya label, tombol ikon punya <code>aria-label</code>.</li>
     </ul>
 
+    <h3>File Figma untuk latihan</h3>
+    <ul>
+      <li><a href="https://www.figma.com/design/r45jdKO6DvVrajvotxo8mr/Latihan-Magang---Daftar-Pengguna?node-id=0-1">Latihan Magang - Daftar Pengguna</a>: berisi tiga layar (Daftar Pengguna desktop, Daftar Pengguna mobile 375px, dan form Tambah Pengguna dengan contoh state error), komponen lokal, dan catatan spesifikasi di sebelah kanan. Minta mentor memberi akses <em>view</em> ke akun Figma Anda, lalu klik elemen untuk melihat ukuran, warna, dan jaraknya.</li>
+      <li>Alternatif jika tidak punya akses: cari template gratis di <a href="https://www.figma.com/community">Figma Community</a>, misalnya <a href="https://www.figma.com/community/file/1592210243828177821/quick-commerce-admin-dashboard-ui-table-card-views-free-figma-template">Quick Commerce Admin Dashboard UI</a>, lalu klik <em>Open in Figma</em> atau <em>Duplicate</em>.</li>
+    </ul>
+    <div class="note"><strong>Soal Dev Mode</strong>Dev Mode penuh bergantung pada jenis seat Figma. Kalau tidak tersedia, klik elemen dan baca panel <em>Design</em>/<em>Inspect</em> untuk melihat ukuran dan jarak. Hasilnya cukup untuk latihan ini.</div>
+
     <div class="task"><strong>Latihan 4</strong>
       <ol>
-        <li>Dari desain Figma yang diberikan mentor, buat halaman daftar pengguna: judul, kolom pencarian, dan <code>Table</code> antd.</li>
+        <li>Dari file Figma latihan di atas (atau desain dari mentor), buat halaman daftar pengguna: judul, kolom pencarian, dan <code>Table</code> antd.</li>
         <li>Buat komponen <code>Button</code> kustom dengan Tailwind dan dua variant, sesuai desain.</li>
-        <li>Pastikan tampilan benar di lebar 375px (HP) dan 1280px (desktop).</li>
+        <li>Pastikan tampilan benar di lebar 375px (HP, ikuti layar mobile di Figma) dan 1280px (desktop). Di HP, tabel berubah menjadi daftar kartu.</li>
+        <li>Buat halaman form Tambah Pengguna dengan <code>Form</code> antd, termasuk validasi email dan tampilan pesan error seperti di desain.</li>
         <li>Tempel screenshot hasil di samping desain Figma pada deskripsi PR.</li>
       </ol>
     </div>
